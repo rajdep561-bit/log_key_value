@@ -1,5 +1,10 @@
 # log_key_value
 
+![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)
+![Topic: storage engines](https://img.shields.io/badge/topic-storage%20engines-orange)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
+
 A small key-value store in Python that saves every write to an append-only log file. I'm building it step by step to learn how databases store and find data.
 
 It uses only the Python standard library.
