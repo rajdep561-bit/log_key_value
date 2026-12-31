@@ -45,6 +45,32 @@ class Exercise1(unittest.TestCase):
         self.db.set("note", value)
         self.assertEqual(self.db.get("note"), value)
 
+class Exercise2(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "data.log"
+        self.db = LogKV(self.path)
+        self.db.set("city", "Paris")  # starts at byte 0
+        self.db.set("name", "Ada")    # starts at byte 34
+        self.db.set("city", "Rome")   # starts at byte 66
+
+    def test_7_set_records_where_each_line_starts(self):
+        self.assertEqual(self.db.index, {"city": 66, "name": 34})
+
+    def test_8_get_jumps_straight_to_the_line(self):
+        # Spoil the first line. A get that reads every line will crash on it.
+        with open(self.path, "r+b") as f:
+            f.write(b"x" * 33)
+        self.assertEqual(self.db.get("name"), "Ada")
+        self.assertEqual(self.db.get("city"), "Rome")
+        self.assertIsNone(self.db.get("country"))
+
+    def test_9_index_is_rebuilt_after_a_restart(self):
+        reopened = LogKV(self.path)
+        self.assertEqual(reopened.index, {"city": 66, "name": 34})
+        self.assertEqual(reopened.get("city"), "Rome")
+
 
 if __name__ == "__main__":
     unittest.main()
